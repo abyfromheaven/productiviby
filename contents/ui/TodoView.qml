@@ -6,6 +6,12 @@ import QtCore
 Item {
     id: root
 
+    // Muat font Indie Flower langsung dari folder widget
+    FontLoader {
+        id: handwritingFont
+        source: "../fonts/IndieFlower-Regular.ttf"
+    }
+
     Settings {
         id: storage
         category: "ProductivibyTodo"
@@ -108,7 +114,7 @@ Item {
             }
         }
 
-        // 3. Garis-Garis Buku Tulis Horizontal
+        // 3. Garis-Garis Buku Tulis Horizontal (Diturunkan agar dimulai di bawah input)
         Column {
             anchors.left: binderHoles.right
             anchors.right: parent.right
@@ -116,7 +122,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.leftMargin: 12
             anchors.rightMargin: 16
-            anchors.topMargin: 44
+            anchors.topMargin: 72
             spacing: 26
 
             Repeater {
@@ -134,10 +140,21 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: 38
             anchors.rightMargin: 18
-            anchors.topMargin: 16
+            anchors.topMargin: 12
             anchors.bottomMargin: 18
-            spacing: 8
+            spacing: 6
 
+            // Judul di tengah bagian atas kertas
+            Text {
+                text: "My Todolist"
+                color: "#1F1F1F"
+                font.family: handwritingFont.name
+                font.pixelSize: 19
+                font.bold: true
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            // Input Tugas Baru
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 4
@@ -146,8 +163,8 @@ Item {
                     id: taskInput
                     Layout.fillWidth: true
                     color: "#262626"
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
+                    font.family: handwritingFont.name
+                    font.pixelSize: 15
                     clip: true
                     verticalAlignment: TextInput.AlignVCenter
                     onAccepted: root.addTask()
@@ -163,8 +180,8 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                         text: "Tulis catatan..."
                         color: "#8C8C8C"
-                        font.pixelSize: 13
-                        font.italic: true
+                        font.family: handwritingFont.name
+                        font.pixelSize: 15
                         visible: !taskInput.text && !taskInput.activeFocus
                     }
                 }
@@ -193,6 +210,7 @@ Item {
                 }
             }
 
+            // Daftar Tugas
             ListView {
                 id: todoListView
                 Layout.fillWidth: true
@@ -203,7 +221,7 @@ Item {
 
                 delegate: RowLayout {
                     width: todoListView.width
-                    height: 22
+                    height: 24
                     spacing: 8
 
                     Rectangle {
@@ -237,7 +255,8 @@ Item {
                         Layout.fillWidth: true
                         text: model.text
                         color: model.done ? "#8C8C8C" : "#222222"
-                        font.pixelSize: 13
+                        font.family: handwritingFont.name
+                        font.pixelSize: 15
                         font.strikeout: model.done
                         elide: Text.ElideRight
 
@@ -286,17 +305,16 @@ Item {
 
         // 6. Selotip Pojok Kanan Bawah
         Rectangle {
-            width: 68
-            height: 20
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.rightMargin: -14
-            anchors.bottomMargin: -4
-            rotation: -24
-            color: "#A67C582B"
-            border.color: "#22FFFFFF"
-            border.width: 0.5
-        }
-    }
+width: 68
+height: 20
+anchors.right: parent.right
+anchors.bottom: parent.bottom
+anchors.rightMargin: -14
+anchors.bottomMargin: -4
+rotation: -24
+color: "#A67C582B"
+border.color: "#22FFFFFF"
+border.width: 0.5
 }
-
+}
+}
