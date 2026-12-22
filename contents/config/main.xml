@@ -2,17 +2,21 @@
 <kcfg xmlns="http://kde.org"
       xmlns:xsi="http://w3.org"
       xsi:schemaLocation="http://kde.org
-      http://kde.org/kcfg.xsd">
-    <kcfgfile name=""/>
-    <group name="General">
-        <entry name="eventName" type="String">
-            <default>Target Hari</default>
-        </entry>
-        <entry name="startDate" type="String">
-            <default>2026-12-03</default>
-        </entry>
-        <entry name="targetDate" type="String">
-            <default>2026-12-31</default>
-        </entry>
-    </group>
+      http://kde.org">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="widgetMode" type="String">
+      <default>countdown</default>
+    </entry>
+    <entry name="eventName" type="String">
+      <default>Target Rilis Proyek</default>
+    </entry>
+    <entry name="startDate" type="String">
+      <default></default>
+    </entry>
+    <entry name="targetDate" type="String">
+      <default>2026-12-31</default>
+    </entry>
+  </group>
 </kcfg>
+

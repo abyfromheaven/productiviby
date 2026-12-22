@@ -6,6 +6,7 @@ import org.kde.kirigami as Kirigami
 Kirigami.FormLayout {
     id: page
 
+    property string cfg_widgetMode: "countdown"
     property alias cfg_eventName: eventNameField.text
     property string cfg_startDate: ""
     property string cfg_targetDate: "2026-12-31"
@@ -25,11 +26,26 @@ Kirigami.FormLayout {
         }
     }
 
-    // Input Nama Event
+    // Pemilih Mode Widget (Countdown atau Todolist)
+    ComboBox {
+        id: modeCombo
+        Kirigami.FormData.label: "Tipe Widget:"
+        textRole: "text"
+        valueRole: "value"
+        model: [
+            { text: "Countdown Event", value: "countdown" },
+            { text: "Todolist", value: "todo" }
+        ]
+        currentIndex: page.cfg_widgetMode === "todo" ? 1 : 0
+        onActivated: page.cfg_widgetMode = currentValue
+    }
+
+    // Input Nama Event (Hanya tampil jika mode Countdown)
     TextField {
         id: eventNameField
         Kirigami.FormData.label: "Nama Event:"
         placeholderText: "Misal: Ujian Akhir / Rilis Produk"
+        visible: page.cfg_widgetMode === "countdown"
     }
 
     // Komponen Date Picker Pop-up
@@ -145,10 +161,11 @@ Kirigami.FormLayout {
         }
     }
 
-    // Hanya ada satu pemilih tanggal: Tanggal Target (Hari H)
+    // Hanya ada satu pemilih tanggal: Tanggal Target (Hari H) (Hanya tampil jika mode Countdown)
     DatePickerButton {
         id: targetPicker
         Kirigami.FormData.label: "Tanggal Target (Hari H):"
+        visible: page.cfg_widgetMode === "countdown"
         selectedDateStr: page.cfg_targetDate
         onDatePicked: (newDateStr) => {
             if (newDateStr !== page.cfg_targetDate) {
@@ -159,3 +176,4 @@ Kirigami.FormLayout {
         }
     }
 }
+
