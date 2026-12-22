@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://kde.org"
+      xmlns:xsi="http://w3.org"
+      xsi:schemaLocation="http://kde.org
+      http://kde.org/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="eventName" type="String">
+            <default>Target Hari</default>
+        </entry>
+        <entry name="startDate" type="String">
+            <default>2026-12-03</default>
+        </entry>
+        <entry name="targetDate" type="String">
+            <default>2026-12-31</default>
+        </entry>
+    </group>
+</kcfg>

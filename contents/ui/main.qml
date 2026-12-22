@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 
@@ -45,22 +46,22 @@ PlasmoidItem {
         }
     }
 
+    // Interval dinaikkan ke 1 jam (3.600.000 ms) karena tampilan hanya satuan hari
     Timer {
-        interval: 60000
+        interval: 3600000
         running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: root.updateCountdown()
     }
 
-    // Card Dark Glassy tanpa outline putih
+    // Card Dark Glassy
     Rectangle {
         id: card
         anchors.fill: parent
         radius: 26
         border.width: 0
 
-        // Gradasi kaca gelap (lebih transparan di tengah/bawah agar wallpaper tembus lembut)
         gradient: Gradient {
             orientation: Gradient.Vertical
             GradientStop { position: 0.0; color: Qt.rgba(0.11, 0.12, 0.15, 0.58) }
@@ -68,7 +69,7 @@ PlasmoidItem {
             GradientStop { position: 1.0; color: Qt.rgba(0.04, 0.05, 0.07, 0.55) }
         }
 
-        // Lapisan kilau optik tipis (frosted sheen) di bagian atas kartu
+        // Lapisan kilau optik tipis (frosted sheen)
         Rectangle {
             anchors.fill: parent
             radius: 26
@@ -95,7 +96,7 @@ PlasmoidItem {
                 Layout.alignment: Qt.AlignHCenter
             }
 
-            // 2. Lingkaran Progress + Teks Hari di Tengah
+            // 2. Lingkaran Progress Vektor GPU + Teks Hari
             Item {
                 id: ringContainer
                 property int dynamicDiameter: Math.max(108, daysText.implicitWidth + 44)
@@ -103,47 +104,51 @@ PlasmoidItem {
                 Layout.preferredHeight: dynamicDiameter
                 Layout.alignment: Qt.AlignHCenter
 
-                Canvas {
-                    id: ringCanvas
+                // QtQuick.Shapes merender lengkungan langsung sebagai geometri di GPU
+                Shape {
+                    id: ringShape
                     anchors.fill: parent
-                    antialiasing: true
+                    preferredRendererType: Shape.CurveRenderer
 
-                    property real ratio: root.remainingRatio
-                    onRatioChanged: requestPaint()
-                    onWidthChanged: requestPaint()
+                    property real lineWidth: 6.5
+                    property real radius: (width / 2) - lineWidth
+                    property real centerX: width / 2
+                    property real centerY: height / 2
 
-                    onPaint: {
-                        var ctx = getContext("2d");
-                        ctx.reset();
+                    // Track lingkaran latar belakang
+                    ShapePath {
+                        fillColor: "transparent"
+                        strokeColor: Qt.rgba(1, 1, 1, 0.14)
+                        strokeWidth: ringShape.lineWidth
 
-                        var centerX = width / 2;
-                        var centerY = height / 2;
-                        var lineWidth = 6.5;
-                        var radius = (width / 2) - lineWidth;
+                        PathAngleArc {
+                            centerX: ringShape.centerX
+                            centerY: ringShape.centerY
+                            radiusX: ringShape.radius
+                            radiusY: ringShape.radius
+                            startAngle: 0
+                            sweepAngle: 360
+                        }
+                    }
 
-                        // Track lingkaran latar belakang
-                        ctx.beginPath();
-                        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-                        ctx.lineWidth = lineWidth;
-                        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-                        ctx.stroke();
+                    // Progress arc sisa hari
+                    ShapePath {
+                        fillColor: "transparent"
+                        strokeColor: root.remainingRatio > 0 ? Qt.rgba(1, 1, 1, 0.95) : "transparent"
+                        strokeWidth: ringShape.lineWidth
+                        capStyle: ShapePath.RoundCap
 
-                        // Progress arc sisa hari (menyusut)
-                        if (ratio > 0) {
-                            var startAngle = -Math.PI / 2;
-                            var endAngle = startAngle + (2 * Math.PI * ratio);
-
-                            ctx.beginPath();
-                            ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-                            ctx.lineWidth = lineWidth;
-                            ctx.lineCap = "round";
-                            ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
-                            ctx.stroke();
+                        PathAngleArc {
+                            centerX: ringShape.centerX
+                            centerY: ringShape.centerY
+                            radiusX: ringShape.radius
+                            radiusY: ringShape.radius
+                            startAngle: -90
+                            sweepAngle: 360 * root.remainingRatio
                         }
                     }
                 }
 
-                // Teks sisa hari di tengah lingkaran
                 Text {
                     id: daysText
                     anchors.centerIn: parent
